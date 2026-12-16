@@ -1,0 +1,44 @@
+openapi: 3.0.3
+info:
+  title: ai-service API
+  description: >-
+    Контракт сервиса. Документационный источник: машиночитаемые JSON-схемы
+    DTO — в schemas/chat-request.json и schemas/chat-response.json
+    (их валидирует бэкенд, их же используют клиенты).
+  version: 0.1.0
+servers:
+  - url: /
+paths:
+  /api/health:
+    get:
+      summary: Проверка живости сервиса
+      responses:
+        "200":
+          description: Сервис жив; показывает режим (mock/real) и модель
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, mock_mode, model]
+                properties:
+                  status: { type: string, example: ok }
+                  mock_mode: { type: boolean, example: true }
+                  model: { type: string, example: kimi-k3.1-pro-highspeed }
+  /api/chat:
+    post:
+      summary: Сквозная AI-фича — диалог с моделью через сервер
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "schemas/chat-request.json" }
+      responses:
+        "200":
+          description: Ответ модели + идентификатор сессии истории
+          content:
+            application/json:
+              schema: { $ref: "schemas/chat-response.json" }
+        "422":
+          description: Запрос не прошёл валидацию по общей схеме
+        "502":
+          description: Провайдер модели недоступен

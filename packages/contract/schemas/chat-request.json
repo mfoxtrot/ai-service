@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chat-request.json",
+  "title": "ChatRequest",
+  "type": "object",
+  "required": ["message"],
+  "additionalProperties": false,
+  "properties": {
+    "message": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000,
+      "description": "Вопрос пользователя, как он введён в вебе или в приложении"
+    },
+    "session_id": {
+      "type": ["string", "null"],
+      "maxLength": 64,
+      "description": "Идентификатор сессии истории; null/отсутствует — начать новую"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Базовый адрес API, который приложение зашивает в assets/config.js.
+// Переопределяется при сборке: gradle assembleDebug -PapiBaseUrl=https://example.com
+// (в CI приходит из переменной репозитория API_BASE_URL).
+def apiBaseUrl = (project.findProperty('apiBaseUrl')
+        ?: System.getenv('API_BASE_URL')
+        ?: '').toString().replace('\\', '\\\\').replace('"', '\\"')
+
+// Тот же SPA, что и веб-фронтенд, плюс общий клиент — общий код по построению.
+def webDir = rootProject.file('../../../web')
+def sharedDir = rootProject.file('../../../shared')
+
+tasks.register('syncWebAssets', Copy) {
+    into layout.buildDirectory.dir('generated-assets/www')
+    from(webDir)
+    from(sharedDir) { into 'shared' }
+    doLast {
+        def configFile = layout.buildDirectory
+            .file('generated-assets/www/config.js').get().asFile
+        configFile.text = 'window.API_BASE_URL = "' + apiBaseUrl + '";\n'
+    }
+}
+preBuild.dependsOn syncWebAssets
+
+android {
+    namespace 'ru.aiadv.aiservice'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'ru.aiadv.aiservice'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '0.1'
+    }
+
+    sourceSets.main.assets.srcDir "$buildDir/generated-assets"
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField 'String', 'API_BASE_URL', "\"$apiBaseUrl\""
+        }
+        release {
+            buildConfigField 'String', 'API_BASE_URL', "\"$apiBaseUrl\""
+            minifyEnabled false
+        }
+    }
+}

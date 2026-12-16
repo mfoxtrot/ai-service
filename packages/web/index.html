@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Service — чат-ассистент</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="title">AI Service</div>
+    <div id="status" class="status">проверка API…</div>
+    <button id="newchat" class="secondary" type="button">Новый чат</button>
+  </header>
+
+  <details class="settings">
+    <summary>Настройки подключения</summary>
+    <div class="settings-row">
+      <input id="api-base" type="text" placeholder="Адрес API, например http://203.0.113.10:8000 (пусто — относительный путь)">
+      <button id="save-base" class="secondary" type="button">Сохранить</button>
+    </div>
+  </details>
+
+  <main id="messages" aria-live="polite"></main>
+
+  <footer>
+    <textarea id="input" rows="3" placeholder="Вопрос ассистенту… (Ctrl+Enter — отправить)"></textarea>
+    <button id="send" type="button">Отправить</button>
+  </footer>
+
+  <!-- config.js генерирует сборка мобильного приложения; в вебе файла нет — это нормально -->
+  <script src="config.js"></script>
+  <script src="shared/api-client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

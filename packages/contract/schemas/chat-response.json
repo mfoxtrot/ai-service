@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chat-response.json",
+  "title": "ChatResponse",
+  "type": "object",
+  "required": ["reply", "session_id", "model"],
+  "additionalProperties": false,
+  "properties": {
+    "reply": {
+      "type": "string",
+      "description": "Ответ модели на вопрос пользователя"
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Сессия истории диалога (передаётся в следующем запросе)"
+    },
+    "model": {
+      "type": "string",
+      "description": "Фактическая модель (или mock в учебном режиме без ключа)"
+    },
+    "tokens": {
+      "type": "object",
+      "description": "Фактический usage провайдера (в mock-режиме — нули)",
+      "properties": {
+        "prompt_tokens": { "type": "integer" },
+        "completion_tokens": { "type": "integer" }
+      }
+    }
+  }
+}

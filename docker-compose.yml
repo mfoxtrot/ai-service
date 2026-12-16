@@ -1,0 +1,21 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: packages/backend/Dockerfile
+    container_name: ai-service-backend
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    env_file:
+      - .env
+    environment:
+      DB_PATH: /data/ai-service.db
+      WEB_DIR: /app/web
+      SHARED_DIR: /app/shared
+      CONTRACT_DIR: /app/contract/schemas
+    volumes:
+      - ai-service-data:/data
+    restart: unless-stopped
+
+volumes:
+  ai-service-data:

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Учебный контур: VPS без TLS. Под HTTPS убрать файл и флаг в манифесте. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

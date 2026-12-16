@@ -1,0 +1,85 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Установка зависимостей бэкенда
+        run: pip install -r packages/backend/requirements.txt pytest
+
+      - name: Сквозные тесты API
+        run: python -m pytest packages/backend/tests -q
+
+      - name: Валидация общих схем контракта
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          for path in pathlib.Path("packages/contract/schemas").glob("*.json"):
+              json.loads(path.read_text(encoding="utf-8"))
+              print("ok:", path.name)
+          PY
+
+  build-apk:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Сборка APK (тот же SPA + общий клиент)
+        working-directory: packages/mobile/android
+        run: gradle --no-daemon assembleDebug -PapiBaseUrl="${{ vars.API_BASE_URL }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-service-app-debug
+          path: packages/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+  deploy:
+    needs: [test, build-apk]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Деплой на VPS по SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+            cd /opt/ai-service
+            git fetch origin main
+            git reset --hard origin/main
+            cat > .env <<'ENVEOF'
+            KIMI_API_KEY=${{ secrets.KIMI_API_KEY }}
+            KIMI_MODEL=kimi-k3.1-pro-highspeed
+            KIMI_REASONING_EFFORT=low
+            APP_PORT=8000
+            ENVEOF
+            docker compose up -d --build
+            docker compose ps
+            curl -fsS http://localhost:8000/api/health
