@@ -10,17 +10,24 @@ def apiBaseUrl = (project.findProperty('apiBaseUrl')
         ?: '').toString().replace('\\', '\\\\').replace('"', '\\"')
 
 // Тот же SPA, что и веб-фронтенд, плюс общий клиент — общий код по построению.
-def webDir = rootProject.file('../../../web')
-def sharedDir = rootProject.file('../../../shared')
+// Пути от корня Gradle-проекта (packages/mobile/android): ../../ → packages/.
+def webDir = rootProject.file('../../web')
+def sharedDir = rootProject.file('../../shared')
 
-tasks.register('syncWebAssets', Copy) {
-    into layout.buildDirectory.dir('generated-assets/www')
-    from(webDir)
-    from(sharedDir) { into 'shared' }
+// assets/www собираем в стандартную директорию модуля — AGP упакует как есть.
+def assetsDir = file('src/main/assets')
+
+tasks.register('syncWebAssets') {
+    doFirst {
+        delete assetsDir
+    }
     doLast {
-        def configFile = layout.buildDirectory
-            .file('generated-assets/www/config.js').get().asFile
-        configFile.text = 'window.API_BASE_URL = "' + apiBaseUrl + '";\n'
+        copy {
+            into "$assetsDir/www"
+            from(webDir)
+            from(sharedDir) { into 'shared' }
+        }
+        file("$assetsDir/www/config.js").text = 'window.API_BASE_URL = "' + apiBaseUrl + '";\n'
     }
 }
 preBuild.dependsOn syncWebAssets
@@ -36,8 +43,6 @@ android {
         versionCode 1
         versionName '0.1'
     }
-
-    sourceSets.main.assets.srcDir "$buildDir/generated-assets"
 
     buildFeatures {
         buildConfig true

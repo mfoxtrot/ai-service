@@ -15,3 +15,6 @@ local.properties
 *.iml
 .idea/
 *.apk
+
+# Генерируемые ассеты мобильного приложения (SPA + config.js)
+packages/mobile/android/app/src/main/assets/
